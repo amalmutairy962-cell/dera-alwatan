@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>درع الوطن</title>
+<style>
+body{margin:0;background:#f5f1e7;color:#064b35;font-family:Tahoma,Arial;text-align:center}
+header,footer{background:#064b35;color:white;padding:25px}
+main{max-width:800px;margin:auto;padding:20px}
+textarea,input{box-sizing:border-box;width:100%;padding:15px;margin:8px 0;border:1px solid #bca05b;border-radius:10px;font:inherit}
+button{background:#064b35;color:white;border:0;border-radius:10px;padding:15px;font:inherit;cursor:pointer}
+.card{background:white;padding:20px;margin:12px;border-radius:15px;border-top:4px solid #c5a35c;overflow-wrap:anywhere}
+#shield{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;width:250px;margin:20px auto;clip-path:polygon(0 0,100% 0,100% 55%,85% 78%,50% 100%,15% 78%,0 55%)}
+.tile{aspect-ratio:1;background:#cddbd3}
+.lit{background:#d4af37}
+@media print{body *{visibility:hidden}#certificate,#certificate *{visibility:visible}#certificate{position:absolute;inset:0}button{display:none}}
+</style>
+</head>
+<body>
+<header>
+<h3>الثانوية الثانية بعنيزة</h3>
+<h1>🇸🇦 درع الوطن</h1>
+<h2>٣٥٠ بصمة وفاء</h2>
+<p>حملة يا مال العز</p>
+</header>
+<main>
+<div id="shield"></div>
+<h2 id="count">٠ / ٣٥٠</h2>
+<p>كل بصمة عز.. وبتكاتفنا يكتمل درع الوطن</p>
+<div class="card">
+<h2>أضف بصمتك الوطنية</h2>
+<input id="name" maxlength="100" placeholder="الاسم لإصدار الشهادة فقط">
+<textarea id="message" maxlength="500" rows="5" placeholder="اكتب عبارة وفاء لحماة الوطن دون معلومات شخصية"></textarea>
+<button id="send" disabled>إرسال المشاركة</button>
+<p id="status"></p>
+</div>
+<div id="certificate" class="card" hidden>
+<h3>الثانوية الثانية بعنيزة</h3>
+<h1>شهادة شكر وتقدير</h1>
+<h2 id="certname"></h2>
+<p>شكرًا للمشاركة في مبادرة درع الوطن – ٣٥٠ بصمة وفاء، تقديرًا لحماة الوطن واعتزازًا بجهودهم.</p>
+<p>رائدة النشاط: امل ناصر المطيري</p>
+<p>مديرة المدرسة: هيفاء الريس</p>
+<button onclick="window.print()">حفظ أو طباعة الشهادة</button>
+</div>
+<h2>بصمات الوفاء</h2>
+<div id="wall"></div>
+</main>
+<footer>
+رائدة النشاط: امل ناصر المطيري
+<br>
+مديرة المدرسة: هيفاء الريس
+</footer>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {getFirestore,collection,addDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+const app=initializeApp({
+apiKey:"AIzaSyD6WD4-rRjP8MHTRaIbMy2WvJUcYhtvazk",
+authDomain:"dera-alwatan-350.firebaseapp.com",
+projectId:"dera-alwatan-350",
+storageBucket:"dera-alwatan-350.firebasestorage.app",
+messagingSenderId:"301183187003",
+appId:"1:301183187003:web:d4d518620f85831b47441e"
+});
+const db=getFirestore(app);
+const messages=collection(db,"messages");
+const el=id=>document.getElementById(id);
+let total=0;
+for(let i=0;i<350;i++){
+const tile=document.createElement("div");
+tile.className="tile";
+el("shield").appendChild(tile);
+}
+onSnapshot(messages,s=>{
+total=s.size;
+el("count").textContent=total.toLocaleString("ar")+" / ٣٥٠";
+el("wall").replaceChildren();
+s.forEach(d=>{
+const card=document.createElement("div");
+card.className="card";
+card.textContent=d.data().text;
+el("wall").appendChild(card);
+});
+[...el("shield").children].forEach((t,i)=>t.classList.toggle("lit",i<total));
+el("send").disabled=total>=350;
+if(total>=350)el("status").textContent="اكتمل درع الوطن بوفائكم";
+},()=>{
+el("status").textContent="تعذر الاتصال بقاعدة البيانات";
+});
+el("send").onclick=async()=>{
+const name=el("name").value.trim();
+const text=el("message").value.trim();
+if(!name||!text){
+el("status").textContent="يرجى كتابة الاسم والعبارة";
+return;
+}
+el("send").disabled=true;
+try{
+await addDoc(messages,{text});
+el("certname").textContent=name;
+el("certificate").hidden=false;
+el("message").value="";
+el("status").textContent="شكرًا لبصمتك الوطنية";
+}catch(e){
+el("status").textContent="تعذر الإرسال";
+}finally{
+el("send").disabled=total>=350;
+}
+};
+</script>
+</body>
+</html>

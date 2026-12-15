@@ -30,7 +30,14 @@ button{background:#064b35;color:white;border:0;border-radius:10px;padding:15px;f
 <p>كل بصمة عز.. وبتكاتفنا يكتمل درع الوطن</p>
 <div class="card">
 <h2>أضف بصمتك الوطنية</h2>
-<input id="name" maxlength="100" placeholder="الاسم لإصدار الشهادة فقط">
+<input id="name" maxlength="100" placeholder="الاسم الذي سيظهر للجميع وفي الشهادة">
+  <select id="role" style="width:100%;padding:15px;margin:8px 0;border:1px solid #bca05b;border-radius:10px;font:inherit">
+<option value="">اختاري صفة المشارك</option>
+<option value="طالبة">طالبة</option>
+<option value="معلمة">معلمة</option>
+<option value="ولي أمر">ولي أمر</option>
+<option value="إدارية">إدارية</option>
+</select>
 <textarea id="message" maxlength="500" rows="5" placeholder="اكتب عبارة وفاء لحماة الوطن دون معلومات شخصية"></textarea>
 <button id="send" disabled>إرسال المشاركة</button>
 <p id="status"></p>
@@ -79,7 +86,7 @@ el("wall").replaceChildren();
 s.forEach(d=>{
 const card=document.createElement("div");
 card.className="card";
-card.textContent=(d.data().name || "")+" — "+d.data().text;
+card.textContent=(d.data().name || "")+(d.data().role ? " ("+d.data().role+")" : "")+" — "+d.data().text;
 el("wall").appendChild(card);
 });
 [...el("shield").children].forEach((t,i)=>t.classList.toggle("lit",i<total));
@@ -90,14 +97,15 @@ el("status").textContent="تعذر الاتصال بقاعدة البيانات"
 });
 el("send").onclick=async()=>{
 const name=el("name").value.trim();
+  const role=el("role").value;
 const text=el("message").value.trim();
-if(!name||!text){
-el("status").textContent="يرجى كتابة الاسم والعبارة";
+if(!name||!text||!role){
+el("status").textContent="يرجى كتابة الاسم والعبارة واختيار صفة المشارك";
 return;
 }
 el("send").disabled=true;
 try{
-await addDoc(messages,{text,name});
+await addDoc(messages,{text,name,role});
 el("certname").textContent=name;
 el("certificate").hidden=false;
 el("message").value="";

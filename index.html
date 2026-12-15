@@ -109,5 +109,58 @@ el("send").disabled=total>=350;
 }
 };
 </script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script>
+const cert = document.getElementById("certificate");
+const oldButton = cert.querySelector("button");
+oldButton.remove();
+
+async function captureCertificate(){
+return await html2canvas(cert,{
+scale:3,
+backgroundColor:"#ffffff",
+ignoreElements:element=>element.tagName==="BUTTON"
+});
+}
+
+const imageButton=document.createElement("button");
+imageButton.textContent="حفظ الشهادة كصورة";
+imageButton.style.margin="5px";
+imageButton.onclick=async()=>{
+try{
+const canvas=await captureCertificate();
+const link=document.createElement("a");
+link.download="شهادة-درع-الوطن.png";
+link.href=canvas.toDataURL("image/png");
+link.click();
+}catch(e){
+alert("تعذر حفظ الصورة، حاولي مرة أخرى");
+}
+};
+
+const pdfButton=document.createElement("button");
+pdfButton.textContent="تحميل الشهادة PDF";
+pdfButton.style.margin="5px";
+pdfButton.onclick=async()=>{
+try{
+const canvas=await captureCertificate();
+const pdf=new window.jspdf.jsPDF({
+orientation:"landscape",
+unit:"mm",
+format:"a4"
+});
+const ratio=Math.min(277/canvas.width,190/canvas.height);
+const w=canvas.width*ratio;
+const h=canvas.height*ratio;
+pdf.addImage(canvas.toDataURL("image/png"),"PNG",(297-w)/2,(210-h)/2,w,h);
+pdf.save("شهادة-درع-الوطن.pdf");
+}catch(e){
+alert("تعذر تحميل الشهادة، حاولي مرة أخرى");
+}
+};
+cert.appendChild(imageButton);
+cert.appendChild(pdfButton);
+</script>
 </body>
 </html>

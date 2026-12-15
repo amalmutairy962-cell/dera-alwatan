@@ -79,7 +79,7 @@ el("wall").replaceChildren();
 s.forEach(d=>{
 const card=document.createElement("div");
 card.className="card";
-card.textContent=d.data().text;
+card.textContent=(d.data().name || "")+" — "+d.data().text;
 el("wall").appendChild(card);
 });
 [...el("shield").children].forEach((t,i)=>t.classList.toggle("lit",i<total));
@@ -97,7 +97,7 @@ return;
 }
 el("send").disabled=true;
 try{
-await addDoc(messages,{text});
+await addDoc(messages,{text,name});
 el("certname").textContent=name;
 el("certificate").hidden=false;
 el("message").value="";
